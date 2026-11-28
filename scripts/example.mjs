@@ -1,8 +1,8 @@
 // Corvane Supply Co.'s 2025 books (demo data), end to end:
 // import the year from the systems that post to it, show that a second import
 // changes nothing and an unbalanced entry is refused, reverse a bill keyed twice,
-// close the year, refuse a late post and a hand edit, then print the reports and
-// the tie-out.
+// close the year, refuse a late post, a hand edit and a rewrite with every hash
+// recomputed, then print the reports and the tie-out.
 //
 // Runs in a temporary folder and exits 1 if any step does not do what it
 // should, so CI runs it on every push.
@@ -12,11 +12,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { run } from "../src/cli.mjs";
+import { entryHash } from "../src/ledger.mjs";
 
 const example = fileURLToPath(new URL("../examples/corvane-2025", import.meta.url));
 const work = mkdtempSync(join(tmpdir(), "ledger-example-"));
 const out = { write: (text) => process.stdout.write(text) };
-const io = { cwd: work, stdout: out, stderr: out };
+const io = { cwd: work, stdout: out, stderr: out, env: {} };
 const shown = (arg) => (/[\s"']/.test(arg) ? `"${arg}"` : arg);
 const note = (text) => process.stdout.write(`\n# ${text}\n`);
 
@@ -54,6 +55,7 @@ try {
   step(["reverse", "books.json", String(copy.id), "--date", "2025-03-06", "--memo", "Supplier bill PO-2025-0003 keyed twice"], 0);
 
   step(["close", "books.json", "--through", "2025-12-31"], 0);
+  const kept = books().entries.at(-1).hash;
 
   note("A bill dated in the closed year is refused.");
   writeFileSync(join(work, "late-bill.jsonl"), jsonl({
@@ -72,7 +74,28 @@ try {
   rent.lines[1].credit = 45000;
   writeFileSync(join(work, "edited.json"), JSON.stringify(edited));
   step(["check", "edited.json"], 1);
-  step(["check", "books.json"], 0);
+
+  note("The same edit with every later hash recomputed passes the chain alone. The head kept at the close does not match.");
+  const rewritten = books();
+  const june = rewritten.entries.find((entry) => entry.externalId === "purchasing:RENT-2025-06");
+  june.lines[0].debit = 45000;
+  june.lines[1].credit = 45000;
+  let previous = rewritten.entries[june.id - 2].hash;
+  for (const entry of rewritten.entries.slice(june.id - 1)) {
+    entry.hash = entryHash(previous, {
+      ...entry,
+      ref: entry.ref ?? null,
+      externalId: entry.externalId ?? null,
+      reverses: entry.reverses ?? null,
+      kind: entry.kind ?? "standard",
+      lines: entry.lines.map((line) => ({ account: line.account, debit: line.debit ?? 0, credit: line.credit ?? 0, memo: line.memo ?? null })),
+    });
+    previous = entry.hash;
+  }
+  writeFileSync(join(work, "rewritten.json"), JSON.stringify(rewritten));
+  step(["check", "rewritten.json"], 0);
+  step(["check", "rewritten.json", "--expect", kept.slice(0, 12)], 1);
+  step(["check", "books.json", "--expect", kept.slice(0, 12)], 0);
 
   step(["income-statement", "books.json", "--from", "2025-01-01", "--to", "2025-12-31"], 0);
   step(["balance-sheet", "books.json", "--as-of", "2025-12-31"], 0);
