@@ -83,6 +83,8 @@ export interface BooksFile {
   lockedThrough: string | null;
   accounts: AccountDefinition[];
   entries: (Omit<EntryInput, "lines"> & { id: number; kind?: "closing"; hash: string; lines: { account: string; debit?: number; credit?: number; memo?: string }[] })[];
+  /** HMAC-SHA256 of the rest of the file, written by the command when LEDGER_KEY is set. */
+  signature?: string;
 }
 
 export interface SchemaError {
@@ -108,6 +110,8 @@ export class Ledger {
   account(code: string): Account;
   entry(id: number): Entry;
   byExternalId(externalId: string): Entry | null;
+  /** The entry whose hash is `hash`, given whole or as its first 12 or more hex characters, or null. */
+  entryByHash(hash: string): Entry | null;
   validate(entry: EntryInput): string[];
   post(entry: EntryInput): Entry;
   reverse(id: number, date: string, memo?: string, options?: { externalId?: string }): Entry;
@@ -158,6 +162,12 @@ export function fromMinor(minor: number, currency?: string): string;
 export function formatAmount(minor: number, currency?: string, options?: { accounting?: boolean }): string;
 export function decimalsFor(currency: string): number;
 export function addMinor(a: number, b: number): number;
+export const KEY_VARIABLE: "LEDGER_KEY";
+export const MIN_KEY_LENGTH: number;
+/** HMAC-SHA256, as hex, of a books file in the shape `toJSON` writes (any `signature` field left out). */
+export function booksSignature(books: BooksFile, key: string): string;
+/** True when `signature` is the keyed hash of `books` under `key`. */
+export function signatureMatches(books: BooksFile, signature: unknown, key: string): boolean;
 export const COLUMNS: string[];
 export function parseCsv(text: string): string[][];
 export function journalToCsv(ledger: Ledger): string;

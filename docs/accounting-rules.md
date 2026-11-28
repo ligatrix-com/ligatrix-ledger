@@ -68,11 +68,30 @@ closing entry, and a file whose lock date is earlier than its last close is refu
 
 ## Limits, stated plainly
 
-- **Removing the last entries.** The chain proves the order and content of what is there. Cutting entries from the end
-  leaves a shorter chain that is still valid. `ledger close` and `ledger import` print the head; keep it somewhere else
-  (the close checklist, the bank reconciliation) and compare it, and a cut is caught.
+What is caught, and with what:
+
+| Change to the books file | The chain alone | `--expect` with a kept head | `LEDGER_KEY` |
+| --- | --- | --- | --- |
+| An entry edited, inserted, removed or reordered, later hashes left alone | caught, the entry named | caught | caught |
+| An entry edited and every later hash recomputed (a deliberate rewrite) | **not caught** | caught, if the change is at or before the kept head | caught, if made without the key |
+| Entries cut from the end | **not caught** | caught, if the cut reaches the kept head | caught, if made without the key |
+| The chart of accounts, or a lock date set without a close, edited | **not caught** | **not caught** | caught, if made without the key |
+| The whole file replaced by an earlier genuine copy | **not caught** | caught, if the copy is older than the kept head | **not caught** |
+
+- **Anyone who can run this package can rewrite the chain.** The hashes are SHA-256 with no secret: whoever edits an
+  entry can recompute every later hash with `entryHash`, and the books then load cleanly. Only something kept outside
+  the books catches that.
+- **Where to keep the head.** `ledger close` and `ledger import` print the head; `--json` prints all 64 characters. Keep
+  it where whoever can write the books file cannot: the signed close papers, the bank reconciliation, a ticket, or a
+  second system. `ledger check --expect <head>` then refuses books in which no entry still has it. The 12 characters
+  printed are enough against an accident; against a forger willing to search for a 12-character match, keep all 64.
+- **What the key covers, and what it does not.** With `LEDGER_KEY`, every write stores an HMAC-SHA256 of the whole file,
+  and a rewrite without the key no longer matches. Anyone who holds the key can still rewrite the books, and an earlier
+  genuine copy of the file still carries a valid keyed hash; the kept head catches that. Keep the key out of the folder
+  the books live in.
 - **A lock set without a close.** `lockThrough` and `ledger lock` record the date in the books file, outside the chain.
-  It protects against posting by mistake, not against someone editing the file. A close is the lock that is chained.
+  It protects against posting by mistake, not against someone editing the file, unless the books carry a keyed hash. A
+  close is the lock that is chained.
 - **One currency per set of books.** An entry in another currency is refused; converting it is the sending system's job.
 - **One writer at a time.** The books are a single JSON file written atomically (a temporary file, then a rename). Two
   processes writing at once is not supported.

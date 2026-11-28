@@ -82,7 +82,8 @@ ledger check books.json
 
 `ledger import-csv <books.json> <file.csv>` reads the same journal as a spreadsheet: one row per line, grouped by an
 `entry` column, with the columns `entry, date, memo, ref, externalId, kind, account, debit, credit` (amounts as decimals
-such as `1,082.50`; `ref`, `externalId` and `kind` may be left out). `ledger export-csv` writes that layout. A `closing`
+such as `1,082.50` or `1082.50`, with a point for the decimals and a comma only between groups of three digits, so
+`12,50` is refused rather than read as 1,250.00; `ref`, `externalId` and `kind` may be left out). `ledger export-csv` writes that layout. A `closing`
 row is refused on import: closing entries are made by `ledger close`.
 
 ## The accounts other systems post to
