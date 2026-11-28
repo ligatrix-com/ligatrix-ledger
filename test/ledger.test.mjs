@@ -147,6 +147,18 @@ test("a books file that was edited by hand is refused, naming the entry", () => 
   gone.entries[1].id = 2;
   assert.throws(() => Ledger.fromJSON(gone), /entry 2 does not match its hash/);
 
+  const swapped = data();
+  [swapped.entries[0], swapped.entries[1]] = [{ ...swapped.entries[1], id: 1 }, { ...swapped.entries[0], id: 2 }];
+  assert.throws(() => Ledger.fromJSON(swapped), /entry 1 does not match its hash/);
+
+  const inserted = data();
+  const extra = { ...inserted.entries[0], id: 2, memo: "Inserted later" };
+  // A forger can give the inserted entry a correct hash of its own; the entry after it still breaks.
+  extra.hash = entryHash(inserted.entries[0].hash, { ...extra, lines: extra.lines.map((line) => ({ account: line.account, debit: line.debit ?? 0, credit: line.credit ?? 0 })) });
+  inserted.entries.splice(1, 0, extra);
+  inserted.entries.forEach((entry, i) => { entry.id = i + 1; });
+  assert.throws(() => Ledger.fromJSON(inserted), /entry 3 does not match its hash/);
+
   const gap = data();
   gap.entries.splice(1, 1);
   assert.throws(() => Ledger.fromJSON(gap), /must run 1, 2, 3 in order/);
