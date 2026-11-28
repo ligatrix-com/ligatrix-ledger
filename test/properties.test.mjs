@@ -66,7 +66,9 @@ test("a close keeps the period's P&L, zeroes revenue and expenses and moves net 
     const pnl = incomeStatement(ledger, { from: "2025-01-01", to: through });
     const retained = (l) => l.balances({ to: through }).find((row) => row.code === "3900").balance;
     const retainedBefore = retained(ledger);
+    const equityBefore = balanceSheet(ledger, { asOf: through }).totalEquity;
     const result = ledger.close(through);
+    assert.equal(balanceSheet(ledger, { asOf: through }).totalEquity, equityBefore, "a close moves earnings inside equity");
     assert.equal(result.netIncome, pnl.netIncome);
     assert.deepEqual(incomeStatement(ledger, { from: "2025-01-01", to: through }), pnl);
     assert.equal(retained(ledger) - retainedBefore, pnl.netIncome);
