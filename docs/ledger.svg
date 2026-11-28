@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="779" viewBox="0 0 1280 779" role="img" aria-labelledby="title desc">
+  <title id="title">A double-entry ledger and the commands that prove it</title>
+  <desc id="desc">Left: what the ledger keeps true for a set of books. Right: Corvane Supply Co.'s 2025 books in demo data, imported twice without change, closed, a late bill and a hand edit refused, and the five tie-out checks passing.</desc>
+  <style>
+    .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
+    .h { font-size: 15px; font-weight: 600; fill: #0a2540; letter-spacing: .2px; }
+    .file { font-size: 14px; fill: #0a2540; }
+    .dir { font-size: 14px; fill: #533afd; font-weight: 600; }
+    .note { font-size: 13.5px; fill: #50617a; }
+    .key { font-size: 15px; fill: #0a2540; font-weight: 600; }
+    .t { font-size: 13px; fill: #c9d6ea; }
+    .p { fill: #7f8fa8; }
+    .ok { fill: #4ade80; }
+    .bad { fill: #f87171; }
+    .dim { fill: #7f8fa8; }
+    .w { fill: #ffffff; font-weight: 600; }
+  </style>
+  <rect width="1280" height="779" fill="#f6f9fc"/>
+
+  <!-- what it keeps true -->
+  <rect x="32" y="32" width="448" height="715" rx="12" fill="#ffffff" stroke="#e3e8ee"/>
+  <text x="60" y="72" class="sans h">What the ledger keeps true</text>
+  <text x="60" y="94" class="sans note">Corvane Supply Co.&#8217;s 2025 books, demo data: 186 entries.</text>
+  <line x1="60" y1="114" x2="452" y2="114" stroke="#e3e8ee"/>
+  <text x="60" y="146" class="sans key">In</text>
+    <text x="60" y="176" class="mono file">opening.jsonl</text>
+    <text x="60" y="200" class="mono file">purchasing.jsonl</text>
+    <text x="60" y="224" class="mono file">invoicing.jsonl</text>
+    <text x="60" y="248" class="mono file">payroll.jsonl</text>
+    <text x="60" y="272" class="mono file">adjustments.jsonl</text>
+    <text x="212" y="188" class="sans note">entries other systems send,</text>
+    <text x="212" y="210" class="sans note">checked against the schema,</text>
+    <text x="212" y="232" class="sans note">posted all or nothing;</text>
+    <text x="212" y="254" class="sans note">sent twice, posted once</text>
+    <line x1="60" y1="312" x2="452" y2="312" stroke="#e3e8ee" stroke-dasharray="4 4"/>
+    <text x="60" y="340" class="mono dir">books.json</text>
+    <text x="212" y="340" class="sans note">one file, written atomically</text>
+    <text x="60" y="380" class="sans key">Exact to the cent</text>
+    <text x="212" y="380" class="sans note">integer minor units; nothing is rounded</text>
+    <text x="60" y="414" class="sans key">Balanced</text>
+    <text x="212" y="414" class="sans note">debits equal credits on every entry</text>
+    <text x="60" y="448" class="sans key">Append-only</text>
+    <text x="212" y="448" class="sans note">a mistake is reversed, never edited</text>
+    <text x="60" y="482" class="sans key">Chained</text>
+    <text x="212" y="482" class="sans note">each entry&#8217;s hash covers the one before</text>
+    <text x="60" y="516" class="sans key">Closed</text>
+    <text x="212" y="516" class="sans note">the year is closed into retained earnings</text>
+    <text x="60" y="550" class="sans key">Locked</text>
+    <text x="212" y="550" class="sans note">nothing posts into a closed period</text>
+    <text x="60" y="584" class="sans key">Tied</text>
+    <text x="212" y="584" class="sans note">five checks that the reports agree</text>
+
+  <!-- the proof -->
+  <rect x="512" y="32" width="736" height="715" rx="12" fill="#0a2540"/>
+  <circle cx="540" cy="58" r="5" fill="#3c5172"/>
+  <circle cx="558" cy="58" r="5" fill="#3c5172"/>
+  <circle cx="576" cy="58" r="5" fill="#3c5172"/>
+  <g class="mono t">
+    <text x="540" y="100"><tspan class="dim">#&#160;Invoicing&#160;sends&#160;its&#160;file&#160;again.&#160;Every&#160;entry&#160;is&#160;already&#160;posted,&#160;so&#160;nothing&#160;changes.</tspan></text>
+    <text x="540" y="121"><tspan class="p">$ </tspan><tspan class="w">ledger import</tspan>&#160;books.json&#160;corvane-2025/invoicing.jsonl</text>
+    <text x="540" y="142">posted&#160;0&#160;entries,&#160;skipped&#160;48&#160;already&#160;posted;&#160;books.json&#160;holds&#160;186&#160;entries&#160;(head</text>
+    <text x="540" y="163">7a4cb0fa6982)</text>
+    <text x="540" y="198"><tspan class="p">$ </tspan><tspan class="w">ledger close</tspan>&#160;books.json&#160;--through&#160;2025-12-31</text>
+    <text x="540" y="219">closed&#160;the&#160;books&#160;through&#160;2025-12-31:&#160;closing&#160;entry&#160;188&#160;carried&#160;net&#160;income&#160;101,674.64</text>
+    <text x="540" y="240">to&#160;retained&#160;earnings;&#160;locked&#160;through&#160;2025-12-31&#160;(head&#160;0de0046d0d13)</text>
+    <text x="540" y="275"><tspan class="dim">#&#160;A&#160;bill&#160;dated&#160;in&#160;the&#160;closed&#160;year&#160;is&#160;refused.</tspan></text>
+    <text x="540" y="296"><tspan class="p">$ </tspan><tspan class="w">ledger import</tspan>&#160;books.json&#160;late-bill.jsonl</text>
+    <text x="540" y="317"><tspan class="bad">import&#160;refused:</tspan>&#160;entry&#160;1&#160;(purchasing:FREIGHT-2025-12-B):&#160;2025-12-30&#160;falls&#160;in&#160;a&#160;closed</text>
+    <text x="540" y="338">period&#160;(books&#160;locked&#160;through&#160;2025-12-31)</text>
+    <text x="540" y="373"><tspan class="dim">#&#160;A&#160;copy&#160;of&#160;the&#160;books&#160;with&#160;one&#160;amount&#160;edited&#160;by&#160;hand&#160;fails&#160;the&#160;check.</tspan></text>
+    <text x="540" y="394"><tspan class="p">$ </tspan><tspan class="w">ledger check</tspan>&#160;edited.json</text>
+    <text x="540" y="415"><tspan class="bad">entry&#160;29&#160;does&#160;not&#160;match&#160;its&#160;hash:</tspan>&#160;it&#160;was&#160;changed&#160;after&#160;it&#160;was&#160;posted,&#160;or&#160;an&#160;entry</text>
+    <text x="540" y="436">before&#160;it&#160;was&#160;removed</text>
+    <text x="540" y="471"><tspan class="p">$ </tspan><tspan class="w">ledger tie-out</tspan>&#160;books.json&#160;--from&#160;2025-01-01&#160;--to&#160;2025-12-31</text>
+    <text x="540" y="492">Corvane&#160;Supply&#160;Co.&#160;(demo&#160;data)</text>
+    <text x="540" y="513">Tie-out&#160;from&#160;2025-01-01&#160;to&#160;2025-12-31&#160;(USD)</text>
+    <text x="540" y="534"><tspan class="ok">✓</tspan>&#160;Journal:&#160;all&#160;188&#160;entries&#160;balance&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;5,698,823.32&#160;&#160;=&#160;&#160;5,698,823.32</text>
+    <text x="540" y="555"><tspan class="ok">✓</tspan>&#160;Trial&#160;balance:&#160;debits&#160;=&#160;credits&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;401,614.15&#160;&#160;=&#160;&#160;&#160;&#160;401,614.15</text>
+    <text x="540" y="576"><tspan class="ok">✓</tspan>&#160;Balance&#160;sheet:&#160;assets&#160;=&#160;liabilities&#160;+&#160;equity&#160;&#160;&#160;&#160;&#160;&#160;369,414.15&#160;&#160;=&#160;&#160;&#160;&#160;369,414.15</text>
+    <text x="540" y="597"><tspan class="ok">✓</tspan>&#160;P&amp;L:&#160;net&#160;income&#160;=&#160;earnings&#160;carried&#160;to&#160;equity&#160;&#160;&#160;&#160;&#160;&#160;101,674.64&#160;&#160;=&#160;&#160;&#160;&#160;101,674.64</text>
+    <text x="540" y="618"><tspan class="ok">✓</tspan>&#160;Equity:&#160;opening&#160;+&#160;net&#160;income&#160;+&#160;owner&#160;=&#160;closing&#160;&#160;&#160;&#160;226,674.64&#160;&#160;=&#160;&#160;&#160;&#160;226,674.64</text>
+    <text x="540" y="639"><tspan class="ok">All&#160;5&#160;checks&#160;tie.</tspan></text>
+    <text x="540" y="674"><tspan class="ok">Every&#160;step&#160;did&#160;what&#160;it&#160;should.</tspan></text>
+  </g>
+  <text x="540" y="727" class="sans" font-size="13.5" fill="#7f8fa8">Output of npm run example, long lines wrapped. CI runs it on every push.</text>
+</svg>
