@@ -13,7 +13,7 @@ const BIN = fileURLToPath(new URL("../bin/ledger.mjs", import.meta.url));
 function capture(argv, cwd) {
   let out = "";
   let err = "";
-  const code = run(argv, { cwd, stdout: { write: (s) => { out += s; } }, stderr: { write: (s) => { err += s; } } });
+  const code = run(argv, { cwd, env: {}, stdout: { write: (s) => { out += s; } }, stderr: { write: (s) => { err += s; } } });
   return { code, out, err };
 }
 
@@ -102,12 +102,32 @@ test("usage errors exit 2 and problems exit 1", () => {
   assert.equal(capture(["--help"], dir).code, 0);
   assert.equal(capture(["--version"], dir).out, `${VERSION}\n`);
   assert.equal(capture(["nope", "books.json"], dir).code, 2);
+  assert.equal(capture(["nope"], dir).err, 'unknown command "nope" (see --help)\n');
   assert.equal(capture(["check"], dir).code, 2);
   assert.equal(capture(["check", "books.json", "--colour"], dir).code, 2);
   assert.match(capture(["balance-sheet", "books.json"], dir).err, /needs --as-of/);
   assert.match(capture(["close", "books.json", "--through", "2025-13-01"], dir).err, /not a real date/);
   assert.equal(capture(["check", "missing.json"], dir).code, 1);
   assert.equal(capture(["reverse", "books.json", "99", "--date", "2025-05-01"], dir).code, 1);
+});
+
+test("a CSV amount written with a decimal comma is refused, not posted at a hundred times its value", () => {
+  const dir = books();
+  const header = "entry,date,memo,ref,externalId,kind,account,debit,credit\n";
+  for (const amount of ["12,50", "1,2,3", ",5", "1,23.00"]) {
+    writeFileSync(join(dir, "comma.csv"), `${header}1,2025-05-02,Freight for May,,purchasing:SUP-1,,6400,"${amount}",\n1,2025-05-02,Freight for May,,purchasing:SUP-1,,1000,,"${amount}"\n`);
+    const before = readFileSync(join(dir, "books.json"), "utf8");
+    const result = capture(["import-csv", "books.json", "comma.csv"], dir);
+    assert.equal(result.code, 1, amount);
+    assert.equal(result.err, `CSV row 2: not an amount: "${amount}" (a comma may only separate thousands, in groups of three digits as in 1,234.50; a decimal takes a point, as in 12.50)\n`);
+    assert.equal(readFileSync(join(dir, "books.json"), "utf8"), before);
+  }
+  writeFileSync(join(dir, "grouped.csv"), `${header}1,2025-05-02,Freight for June,,purchasing:SUP-2,,6400,"1,250.00",\n1,2025-05-02,Freight for June,,purchasing:SUP-2,,1000,,1250.00\n`);
+  const posted = capture(["import-csv", "books.json", "grouped.csv"], dir);
+  assert.equal(posted.code, 0, posted.err);
+  assert.match(posted.out, /^posted 1 entry, skipped 0 already posted; books.json holds 1 entry \(head/);
+  const expense = JSON.parse(readFileSync(join(dir, "books.json"), "utf8")).entries.at(-1).lines.find((line) => line.account === "6400");
+  assert.equal(expense.debit, 125000);
 });
 
 test("the installed command runs as a real process", () => {

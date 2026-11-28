@@ -97,6 +97,18 @@ export class Ledger {
     return this.#entries.length ? this.#entries[this.#entries.length - 1].hash : GENESIS;
   }
 
+  /**
+   * The entry whose hash is `hash`, given whole or as its first 12 or more hex characters, or null
+   * when no entry in the chain has it. A head written down at a close is found here for as long as
+   * nothing up to that entry has changed; a rewrite from an earlier entry on gives every later
+   * entry a new hash, so the head kept elsewhere is no longer in the chain.
+   */
+  entryByHash(hash) {
+    const wanted = typeof hash === "string" ? hash.toLowerCase() : "";
+    if (!/^[0-9a-f]{12,64}$/.test(wanted)) throw new LedgerError(`"${hash}" is not a head: give 12 to 64 hex characters`);
+    return this.#entries.find((entry) => entry.hash.startsWith(wanted)) ?? null;
+  }
+
   entry(id) {
     const found = this.#entries[id - 1];
     if (!found) throw new LedgerError(`no entry with id ${id}`);
