@@ -138,3 +138,14 @@ test("the installed command runs as a real process", () => {
   assert.equal(refused.status, 2);
   assert.equal(execFileSync(process.execPath, [BIN, "--version"], { encoding: "utf8" }).trim(), JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version);
 });
+
+test("a CSV amount of 0,123 is refused, not posted as 123.00", () => {
+  const dir = books();
+  const header = "entry,date,memo,ref,externalId,kind,account,debit,credit\n";
+  writeFileSync(join(dir, "zero.csv"), `${header}1,2025-05-02,Freight,,purchasing:SUP-9,,6400,"0,123",\n1,2025-05-02,Freight,,purchasing:SUP-9,,1000,,"0,123"\n`);
+  const before = readFileSync(join(dir, "books.json"), "utf8");
+  const result = capture(["import-csv", "books.json", "zero.csv"], dir);
+  assert.equal(result.code, 1);
+  assert.match(result.err, /^CSV row 2: not an amount: "0,123"/);
+  assert.equal(readFileSync(join(dir, "books.json"), "utf8"), before);
+});

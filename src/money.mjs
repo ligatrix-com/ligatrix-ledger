@@ -10,8 +10,8 @@ export function decimalsFor(currency) {
 
 // A comma is accepted only as a thousands separator, in groups of exactly three
 // digits: "1,234.56" and "12,345" are amounts, "12,50" (a decimal comma), "1,2,3",
-// ",5" and "1,23.00" are refused rather than read as some other number.
-const GROUPED = /^(-)?(\d{1,3}(?:,\d{3})+)(?:\.(\d+))?$/;
+// ",5", "1,23.00" and "0,123" (a first group of 0) are refused rather than read as some other number.
+const GROUPED = /^(-)?([1-9]\d{0,2}(?:,\d{3})+)(?:\.(\d+))?$/;
 const PLAIN = /^(-)?(\d+)(?:\.(\d+))?$/;
 
 /**
