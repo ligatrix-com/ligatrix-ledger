@@ -78,7 +78,7 @@ test("reverse and lock change the books; a refused import changes nothing", () =
   writeFileSync(join(dir, "late.jsonl"), `${JSON.stringify({ externalId: "purchasing:BILL-2", date: "2025-04-15", currency: "USD", memo: "Late bill", lines: [{ account: "6100", debit: 1 }, { account: "2000", credit: 1 }] })}\n`);
   const late = capture(["import", "books.json", "late.jsonl"], dir);
   assert.equal(late.code, 1);
-  assert.match(late.err, /2025-04-15 falls in a closed period/);
+  assert.equal(late.err, "import refused: entry 1 (purchasing:BILL-2): 2025-04-15 falls in a closed period (books locked through 2025-04-30)\n");
   assert.equal(readFileSync(join(dir, "books.json"), "utf8"), before);
 });
 

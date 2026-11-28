@@ -29,6 +29,8 @@ export function entryHash(previous, entry) {
   return createHash("sha256").update(canonical).digest("hex");
 }
 
+const labelOf = (entry) => (entry.externalId ? `entry ${entry.externalId}` : entry.ref ? `entry ${entry.ref}` : "entry");
+
 const sameLines = (a, b) => {
   const key = (lines) => lines.map((l) => `${l.account}|${l.debit}|${l.credit}`).sort().join("\n");
   return key(a) === key(b);
@@ -109,7 +111,7 @@ export class Ledger {
   validate(entry) {
     if (!entry || typeof entry !== "object") return ["an entry must be an object"];
     const problems = [];
-    const label = entry.externalId ? `entry ${entry.externalId}` : entry.ref ? `entry ${entry.ref}` : "entry";
+    const label = labelOf(entry);
     if (!isRealDate(entry.date)) problems.push(`${label}: date "${entry.date}" must be a real date as YYYY-MM-DD`);
     else if (this.#lockedThrough !== null && entry.date <= this.#lockedThrough) {
       problems.push(`${label}: ${entry.date} falls in a closed period (books locked through ${this.#lockedThrough})`);
@@ -368,7 +370,7 @@ export class Ledger {
         const where = `entry ${index + 1}${entry.externalId ? ` (${entry.externalId})` : ""}`;
         const existing = entry.externalId ? this.#byExternalId.get(entry.externalId) : undefined;
         const reverses = entry.reverses ? this.#byExternalId.get(entry.reverses)?.id : undefined;
-        if (entry.reverses && reverses === undefined) throw new LedgerError(`${where}: reverses ${entry.reverses}, which is not posted`);
+        if (entry.reverses && reverses === undefined) throw new LedgerError(`import refused: ${where}: reverses ${entry.reverses}, which is not posted`);
         const candidate = {
           date: entry.date,
           memo: entry.memo,
@@ -379,7 +381,7 @@ export class Ledger {
         };
         if (existing) {
           if (!this.#sameAsPosted(existing, candidate)) {
-            throw new LedgerError(`${where}: already posted as entry ${existing.id} with different content; post a reversal and a new entry instead of changing it`);
+            throw new LedgerError(`import refused: ${where}: already posted as entry ${existing.id} with different content; post a reversal and a new entry instead of changing it`);
           }
           skipped.push(existing);
           return;
@@ -387,7 +389,10 @@ export class Ledger {
         try {
           posted.push(this.post(candidate));
         } catch (error) {
-          throw new LedgerError(`${where}: ${error.message}`, error.problems?.map((p) => `${where}: ${p}`));
+          // Name the entry once, by its place in the file and its externalId.
+          const label = labelOf(candidate);
+          const inner = (error.problems ?? [error.message]).map((p) => `${where}: ${p.startsWith(`${label}: `) || p.startsWith(`${label}, `) ? p.slice(label.length + 2) : p}`);
+          throw new LedgerError(inner.length === 1 ? `import refused: ${inner[0]}` : `import refused: ${inner.length} problems`, inner);
         }
       });
     } catch (error) {

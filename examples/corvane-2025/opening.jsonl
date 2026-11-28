@@ -1,0 +1,3 @@
+{"externalId":"opening:CAPITAL-1","date":"2025-01-02","currency":"USD","memo":"Owner invests in the business","lines":[{"account":"1000","debit":15000000},{"account":"3000","credit":15000000}]}
+{"externalId":"opening:LOAN-1","date":"2025-01-03","currency":"USD","memo":"Bank loan drawn, five years","lines":[{"account":"1000","debit":6000000},{"account":"2500","credit":6000000}]}
+{"externalId":"opening:EQUIP-1","date":"2025-01-06","currency":"USD","memo":"Forklift and warehouse racking","lines":[{"account":"1500","debit":3600000},{"account":"1000","credit":3600000}]}
