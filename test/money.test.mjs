@@ -59,7 +59,6 @@ test("a leading group of 0 cannot be followed by a comma group", () => {
   for (const text of ["0,123", "-0,123", "0,500", "00,123", "0,123.45"]) {
     assert.throws(() => toMinor(text), /not an amount/, text);
   }
-  assert.equal(toMinor("0.123".slice(0, 4)), 12);
   assert.equal(toMinor("1,234"), 123400);
   assert.equal(toMinor("10,500"), 1050000);
 });

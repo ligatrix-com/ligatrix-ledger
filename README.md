@@ -206,7 +206,7 @@ npm test
 npm run lint
 ```
 
-63 tests on `node:test`. Unit tests cover amounts, accounts, posting, reversal, close, lock, the hash chain against
+65 tests on `node:test`. Unit tests cover amounts, accounts, posting, reversal, close, lock, the hash chain against
 edited, removed, inserted, reordered and back-dated entries, the schema validator, CSV, every report against
 hand-checked figures, a tie-out on broken books that fails exactly the checks it should, the command in-process and as a
 real process, and the example's year-end figures. Tamper tests replay a rewrite of the example books with every hash
