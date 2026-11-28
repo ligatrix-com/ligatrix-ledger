@@ -5,6 +5,29 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-11-28
+
+### Added
+
+- `ledger check --expect <head>`: compares the books with a head kept outside them, such as the one printed at a close,
+  and exits 1 when no entry still has it. A rewrite with every later hash recomputed, which the chain alone accepts, is
+  refused. Entries posted after the kept head still pass. `Ledger#entryByHash` does the same from code.
+- An optional keyed hash: with `LEDGER_KEY` set, every write stores an HMAC-SHA256 of the whole books file, and every
+  command refuses books whose keyed hash is missing or does not match. It also covers the chart of accounts and a lock
+  date, which the chain does not. `ledger sign` adds it to older books; `booksSignature` and `signatureMatches` are
+  exported.
+- Tamper tests that replay a rewrite of the example books with the package's own `entryHash`.
+- The example rewrites an entry, recomputes every later hash, and shows the kept head refusing it.
+
+### Changed
+
+- **Amounts:** a comma is accepted only as a thousands separator in groups of three digits (`1,234.56`, `12,345`). A
+  decimal comma such as `12,50` was read as 1,250.00; it is now refused, as are `1,2,3`, `,5` and `1,23.00`. This affects
+  CSV imports and amounts given as strings from code; the JSON import format takes integers and is unchanged.
+- The README and the accounting rules now say exactly what the chain catches alone, what needs a kept head and what
+  needs the key, and where to keep the head.
+- An unknown command says « unknown command »; one entry is printed as « 1 entry ».
+
 ## [0.1.0] - 2026-11-28
 
 ### Added
@@ -28,4 +51,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and shows the reports tying, run in CI.
 - Unit tests and seeded property tests that print the seed to replay on a failure.
 
+[0.2.0]: https://github.com/ligatrix-com/ligatrix-ledger/releases/tag/v0.2.0
 [0.1.0]: https://github.com/ligatrix-com/ligatrix-ledger/releases/tag/v0.1.0
