@@ -48,7 +48,7 @@ export function validate(schema, value, path = []) {
   }
   if (schema.enum && !schema.enum.includes(value)) at(`must be one of ${schema.enum.join(", ")}`);
   if (typeof value === "string") {
-    if (schema.minLength !== undefined && value.length < schema.minLength) at(`must be at least ${schema.minLength} characters`);
+    if (schema.minLength !== undefined && value.length < schema.minLength) at(schema.minLength === 1 ? "must not be empty" : `must be at least ${schema.minLength} characters`);
     if (schema.maxLength !== undefined && value.length > schema.maxLength) at(`must be at most ${schema.maxLength} characters`);
     if (schema.pattern !== undefined && !new RegExp(schema.pattern, "u").test(value)) at(`does not match ${schema.pattern}`);
     if (schema.format === "date" && !isRealDate(value)) at("must be a real date as YYYY-MM-DD");
