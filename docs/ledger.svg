@@ -75,7 +75,7 @@
     <text x="540" y="415"><tspan class="bad">entry&#160;29&#160;does&#160;not&#160;match&#160;its&#160;hash:</tspan>&#160;it&#160;was&#160;changed&#160;after&#160;it&#160;was&#160;posted,&#160;or&#160;an&#160;entry</text>
     <text x="540" y="436">before&#160;it&#160;was&#160;removed</text>
     <text x="540" y="471"><tspan class="dim">#&#160;The&#160;same&#160;edit&#160;with&#160;every&#160;later&#160;hash&#160;recomputed&#160;passes&#160;the&#160;chain&#160;alone.</tspan></text>
-    <text x="540" y="492"><tspan class="dim">#&#160;The&#160;head&#160;kept&#160;at&#160;the&#160;close&#160;does&#160;not&#160;match.</tspan></text>
+    <text x="540" y="492"><tspan class="dim">The&#160;head&#160;kept&#160;at&#160;the&#160;close&#160;does&#160;not&#160;match.</tspan></text>
     <text x="540" y="513"><tspan class="p">$ </tspan><tspan class="w">ledger check</tspan>&#160;rewritten.json&#160;--expect&#160;0de0046d0d13</text>
     <text x="540" y="534">rewritten.json:&#160;<tspan class="bad">the&#160;head&#160;kept&#160;outside&#160;the&#160;books&#160;(0de0046d0d13)&#160;is&#160;not&#160;in&#160;the&#160;chain:</tspan></text>
     <text x="540" y="555">the&#160;books&#160;were&#160;rewritten&#160;from&#160;an&#160;entry&#160;at&#160;or&#160;before&#160;it,&#160;or&#160;cut&#160;back&#160;past&#160;it</text>
