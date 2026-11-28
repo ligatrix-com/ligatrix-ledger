@@ -1,0 +1,37 @@
+{
+  "name": "@ligatrix/ledger",
+  "version": "0.1.0",
+  "description": "Double-entry ledger: exact to the cent, append-only, with period close and reports that tie.",
+  "keywords": ["accounting", "bookkeeping", "double-entry", "ledger", "general-ledger", "trial-balance", "period-close"],
+  "type": "module",
+  "license": "MIT",
+  "author": "Ligatrix LLC <info@ligatrix.com>",
+  "homepage": "https://github.com/ligatrix-com/ligatrix-ledger#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ligatrix-com/ligatrix-ledger.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ligatrix-com/ligatrix-ledger/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "ledger": "bin/ledger.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.mjs"
+    },
+    "./schemas/journal-entry.schema.json": "./schemas/journal-entry.schema.json"
+  },
+  "types": "./src/index.d.ts",
+  "files": ["bin", "src", "schemas", "examples", "docs", "README.md", "LICENSE", "CHANGELOG.md"],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "lint": "node scripts/lint.mjs",
+    "example": "node scripts/example.mjs"
+  }
+}
