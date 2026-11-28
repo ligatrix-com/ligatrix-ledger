@@ -223,7 +223,7 @@ export function run(argv, { stdout = process.stdout, stderr = process.stderr, cw
     }
     if (!(error instanceof LedgerError) && error.code !== "ENOENT") throw error;
     stderr.write(`${error.message}\n`);
-    if (error.problems && !(error.problems.length === 1 && error.problems[0] === error.message)) for (const problem of error.problems) stderr.write(`  ${problem}\n`);
+    if (error.problems && error.problems.length > 1) for (const problem of error.problems) stderr.write(`  ${problem}\n`);
     return 1;
   }
 }

@@ -190,6 +190,7 @@ export class Ledger {
   }
 
   #append(entry, kind, storedHash = undefined) {
+    if (storedHash !== undefined) this.#checkHash(entry, kind, storedHash);
     const problems = this.validate(entry);
     if (problems.length) throw new LedgerError(problems.join("; "), problems);
     const id = this.#entries.length + 1;
@@ -209,9 +210,6 @@ export class Ledger {
       }))),
     };
     stored.hash = entryHash(this.head, stored);
-    if (storedHash !== undefined && storedHash !== stored.hash) {
-      throw new LedgerError(`entry ${id} does not match its hash: it was changed after it was posted, or an entry before it was removed`);
-    }
     Object.freeze(stored);
     this.#entries.push(stored);
     if (stored.externalId) this.#byExternalId.set(stored.externalId, stored);
@@ -221,6 +219,34 @@ export class Ledger {
       this.#lastClose = stored.date;
     }
     return stored;
+  }
+
+  /** On load, compare an entry with its recorded hash before anything else, so the message names it. */
+  #checkHash(entry, kind, storedHash) {
+    const id = this.#entries.length + 1;
+    let hash = null;
+    try {
+      hash = entryHash(this.head, {
+        id,
+        date: entry.date,
+        memo: typeof entry.memo === "string" ? entry.memo.trim() : entry.memo,
+        ref: entry.ref ?? null,
+        externalId: entry.externalId ?? null,
+        reverses: entry.reverses ?? null,
+        kind,
+        lines: entry.lines.map((line) => ({
+          account: line.account,
+          debit: line.debit !== undefined ? toMinor(line.debit, this.currency) : 0,
+          credit: line.credit !== undefined ? toMinor(line.credit, this.currency) : 0,
+          memo: line.memo ? String(line.memo) : null,
+        })),
+      });
+    } catch {
+      // malformed lines: reported as a hash mismatch below
+    }
+    if (hash !== storedHash) {
+      throw new LedgerError(`entry ${id} does not match its hash: it was changed after it was posted, or an entry before it was removed`);
+    }
   }
 
   /** Correct an entry by posting its mirror image on `date`. The original stays in the journal. */
@@ -331,7 +357,7 @@ export class Ledger {
         problems.push(`${where}: currency ${entry.currency} is not the books' currency ${this.currency}`);
       }
     });
-    if (problems.length) throw new LedgerError(`import refused: ${problems.length} problem(s)`, problems);
+    if (problems.length) throw new LedgerError(problems.length === 1 ? `import refused: ${problems[0]}` : `import refused: ${problems.length} problems`, problems);
 
     const mark = this.#entries.length;
     const lockBefore = this.#lockedThrough;
@@ -339,14 +365,14 @@ export class Ledger {
     const skipped = [];
     try {
       entries.forEach((entry, index) => {
-        const where = `entry ${index + 1} (${entry.externalId})`;
-        const existing = this.#byExternalId.get(entry.externalId);
+        const where = `entry ${index + 1}${entry.externalId ? ` (${entry.externalId})` : ""}`;
+        const existing = entry.externalId ? this.#byExternalId.get(entry.externalId) : undefined;
         const reverses = entry.reverses ? this.#byExternalId.get(entry.reverses)?.id : undefined;
         if (entry.reverses && reverses === undefined) throw new LedgerError(`${where}: reverses ${entry.reverses}, which is not posted`);
         const candidate = {
           date: entry.date,
           memo: entry.memo,
-          externalId: entry.externalId,
+          ...(entry.externalId !== undefined ? { externalId: entry.externalId } : {}),
           ...(entry.ref !== undefined ? { ref: entry.ref } : {}),
           ...(reverses !== undefined ? { reverses } : {}),
           lines: entry.lines.map(({ account, debit, credit, memo }) => ({ account, ...(debit !== undefined ? { debit } : { credit }), ...(memo ? { memo } : {}) })),

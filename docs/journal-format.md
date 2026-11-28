@@ -62,7 +62,7 @@ the entry's position and `externalId`:
 
 ```text
 $ ledger import books.json entries.json
-import refused: 2 problem(s)
+import refused: 2 problems
   entry 1 (invoicing:INV-2025-0099): /lines/0/debit must be an integer, got a fraction
   entry 1 (invoicing:INV-2025-0099): currency EUR is not the books' currency USD
 ```

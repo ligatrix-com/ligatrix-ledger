@@ -20,7 +20,7 @@ function earnings(ledger, { from = null, to = null, excludeClosing = false } = {
 export function trialBalance(ledger, { asOf = null, beforeClosing = false } = {}) {
   const rows = ledger
     .balances({ to: asOf, excludeClosing: beforeClosing })
-    .filter(moved)
+    .filter((row) => row.debits !== row.credits)
     .map((row) => {
       const net = row.debits - row.credits;
       return { code: row.code, name: row.name, type: row.type, debit: net > 0 ? net : 0, credit: net < 0 ? -net : 0 };
