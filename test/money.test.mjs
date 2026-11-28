@@ -20,6 +20,20 @@ test("refuses amounts that are ambiguous or too precise", () => {
   assert.throws(() => toMinor("99999999999999999999"), /too large/);
 });
 
+test("accepts a comma only as a thousands separator in groups of three", () => {
+  assert.equal(toMinor("1,234.56"), 123456);
+  assert.equal(toMinor("12,345"), 1234500);
+  assert.equal(toMinor("-1,234.50"), -123450);
+  assert.equal(toMinor("1,234,567.89"), 123456789);
+  assert.equal(toMinor("1,500", "JPY"), 1500);
+});
+
+test("refuses a decimal comma and misplaced commas instead of reading another number", () => {
+  for (const value of ["12,50", "1,2,3", ",5", "1,23.00", "1,2345.00", "1,000,00", "12,", "1,234,56.00"]) {
+    assert.throws(() => toMinor(value), /not an amount: .*groups of three digits/, value);
+  }
+});
+
 test("formats minor units back without float error", () => {
   assert.equal(fromMinor(123450), "1234.50");
   assert.equal(fromMinor(5), "0.05");
