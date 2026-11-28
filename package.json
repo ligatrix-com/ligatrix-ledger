@@ -1,6 +1,6 @@
 {
   "name": "@ligatrix/ledger",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Double-entry ledger: exact to the cent, append-only, with period close and reports that tie.",
   "keywords": ["accounting", "bookkeeping", "double-entry", "ledger", "general-ledger", "trial-balance", "period-close"],
   "type": "module",
