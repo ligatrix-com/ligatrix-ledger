@@ -37,7 +37,7 @@ export function random(seed) {
 export const SEED = process.env.LEDGER_SEED !== undefined ? Number(process.env.LEDGER_SEED) >>> 0 : (Date.now() ^ Math.floor(Math.random() * 2 ** 32)) >>> 0;
 
 /**
- * Run `body` on `runs` generated cases. Case i of a run is always the same for the same
+ * Run `body` on `runs` random cases. Case i of a run is always the same for the same
  * seed. On a failure the error names the property, the case and the seed to replay.
  */
 export function forAll(name, body, { runs = 60, seed = SEED } = {}) {
