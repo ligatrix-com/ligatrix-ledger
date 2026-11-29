@@ -147,7 +147,7 @@ books.post({
 });
 books.importEntries(parseEntries(readFileSync("invoicing.jsonl", "utf8")), { validateShape: validateJournalEntry });
 books.close("2025-12-31");
-console.log(tieOut(books, { from: "2025-01-01", to: "2025-12-31" }).ok); // true
+process.stdout.write(`${tieOut(books, { from: "2025-01-01", to: "2025-12-31" }).ok}\n`); // true
 ```
 
 `Ledger.fromJSON` and `toJSON` read and write the books file. Types are in `src/index.d.ts`.
